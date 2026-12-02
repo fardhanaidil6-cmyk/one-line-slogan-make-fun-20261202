@@ -45,8 +45,14 @@ def main() -> None:
     assert all(ord(c) < 128 for c in text), "plain ASCII only"
     assert "make.fun" in text, "line must name make.fun"
 
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(text)
+    # Read back and verify: a partial or failed write must fail loudly
+    # instead of shipping a truncated entry.
+    with open(path, encoding="utf-8") as f:
+        if f.read() != text:
+            raise SystemExit("entry.txt did not round-trip intact")
 
 
 if __name__ == "__main__":
